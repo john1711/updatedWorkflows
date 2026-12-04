@@ -1,0 +1,32 @@
+{
+  "name": "workflow-v2-api",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Workflow & worklist v2 API for icorev5 (api/v2 + icoreDB), simplified schema with workflow.entity_name as the single anchor; standalone dev server for the Workflow Studio frontend",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node devserver/server.js",
+    "db:setup": "node devserver/setup-db.js",
+    "db:reset": "node devserver/setup-db.js --drop",
+    "seed": "node devserver/seed.js",
+    "test": "mocha \"test/unit/**/*.spec.js\"",
+    "test:integration": "mocha --timeout 60000 \"test/integration/**/*.spec.js\"",
+    "ddl": "node icoreDB/generate_workflow_v2_ddl.js icoreDB/INDX_all",
+    "specs": "node tools/generate_specs.js api/v2/specs"
+  },
+  "dependencies": {
+    "config": "3.3.2",
+    "express": "^4.18.2",
+    "express-openapi-validator": "5.0.4",
+    "pg": "^8.5.1",
+    "pg-hstore": "^2.3.4",
+    "qs": "^6.14.0",
+    "sequelize": "6.32.1"
+  },
+  "devDependencies": {
+    "chai": "4.2.0",
+    "mocha": "^10.2.0"
+  }
+}

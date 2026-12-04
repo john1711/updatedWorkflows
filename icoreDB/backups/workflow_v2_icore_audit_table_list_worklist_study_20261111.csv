@@ -1,0 +1,2 @@
+audit_table_list_id,owner,table_name,synonym_name,audit_table_name,sequence_name,tbi_name,tbd_name,taiu_name,audit_status,trigger_status,is_deleted,date_created,created_by,date_modified,modified_by,subdomain,change_reason_detail
+107,postgres,worklist_study,worklist_study,aud_worklist_study,worklist_study_worklist_study_id_seq,tbi_worklist_study,tbd_worklist_study,taiu_worklist_study,1,1,0,2026-11-05 15:37:53,icore,,,,

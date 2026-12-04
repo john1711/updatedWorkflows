@@ -1,0 +1,5216 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "description": "Admin family: workflow authoring (one name-keyed document), assignments, lifecycle, pickers and portability",
+    "version": "v2",
+    "title": "Workflows API",
+    "contact": {
+      "name": "Indx Support",
+      "email": "support@indxtechnology.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://localhost/api/v2",
+      "description": "iCore API server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/workflows": {
+      "get": {
+        "operationId": "listWorkflows",
+        "summary": "Studio index",
+        "description": "Every live workflow with child counts and assigned studies.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "searchTerm",
+            "required": false,
+            "description": "Matches name, description or entity",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workflowState",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Draft",
+                "Active",
+                "Inactive",
+                "Retired"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "workflowName",
+                "workflowState",
+                "dateCreated",
+                "dateModified"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateCreatedFrom",
+            "required": false,
+            "description": "Calendar day (YYYY-MM-DD); bounds are inclusive",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateCreatedTo",
+            "required": false,
+            "description": "Calendar day (YYYY-MM-DD); bounds are inclusive",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateModifiedFrom",
+            "required": false,
+            "description": "Calendar day (YYYY-MM-DD); bounds are inclusive",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateModifiedTo",
+            "required": false,
+            "description": "Calendar day (YYYY-MM-DD); bounds are inclusive",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workflowId": {
+                            "type": "integer"
+                          },
+                          "workflowName": {
+                            "type": "string"
+                          },
+                          "entityName": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "workflowState": {
+                            "type": "string",
+                            "enum": [
+                              "Draft",
+                              "Active",
+                              "Inactive",
+                              "Retired"
+                            ]
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "statusCount": {
+                            "type": "integer"
+                          },
+                          "transitionCount": {
+                            "type": "integer"
+                          },
+                          "worklistCount": {
+                            "type": "integer"
+                          },
+                          "assignments": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "studyId": {
+                                  "type": "integer"
+                                },
+                                "studyName": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "studyId",
+                                "studyName"
+                              ]
+                            }
+                          },
+                          "dateCreated": {
+                            "description": "Timestamp (ISO 8601 on the wire)"
+                          },
+                          "createdBy": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "dateModified": {
+                            "description": "Timestamp (ISO 8601 on the wire)"
+                          },
+                          "modifiedBy": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "workflowId",
+                          "workflowName",
+                          "entityName",
+                          "description",
+                          "workflowState",
+                          "version",
+                          "statusCount",
+                          "transitionCount",
+                          "worklistCount",
+                          "assignments",
+                          "createdBy",
+                          "modifiedBy"
+                        ]
+                      }
+                    },
+                    "totalCount": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "totalCount"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createWorkflow",
+        "summary": "Create a Draft workflow",
+        "description": "`entityName` is chosen once here: it anchors every worklist of the workflow and locks once a study is assigned. **409** `WORKFLOW_NAME_TAKEN`.",
+        "tags": [
+          "Workflow"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "workflowName": {
+                    "type": "string"
+                  },
+                  "entityName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "workflowName",
+                  "entityName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "id",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/entities": {
+      "get": {
+        "operationId": "listEntities",
+        "summary": "Entities a workflow can govern",
+        "description": "The registry `workflow.entity_name` is validated against, with the whitelisted ENTITY_COLUMN names of each. `isAvailable` is false where this database carries no record table for the entity: a workflow on it can be authored, but no study can be assigned.",
+        "tags": [
+          "Workflow"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "entityName": {
+                            "type": "string"
+                          },
+                          "recordTable": {
+                            "type": "string"
+                          },
+                          "isAvailable": {
+                            "type": "boolean"
+                          },
+                          "columns": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "entityName",
+                          "recordTable",
+                          "isAvailable",
+                          "columns"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/import": {
+      "post": {
+        "operationId": "importWorkflow",
+        "summary": "Create a Draft from a portable document",
+        "description": "Always lands as Draft. `entityName` overrides the document's (one state machine reused on another entity); `roleMapping` renames roles; `validateOnly: true` writes nothing and returns the resolution report. **409** `WORKFLOW_NAME_TAKEN`; **400** `INVALID_DOCUMENT`.",
+        "tags": [
+          "Workflow"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "formatVersion": {
+                    "type": "integer"
+                  },
+                  "document": {
+                    "type": "object"
+                  },
+                  "roleMapping": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "entityName": {
+                    "type": "string"
+                  },
+                  "validateOnly": {
+                    "type": "boolean"
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "document"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "valid": {
+                          "type": "boolean"
+                        },
+                        "nameCollision": {
+                          "type": "boolean"
+                        },
+                        "missingRoles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "missingHandlers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "formatVersionSupported": {
+                          "type": "boolean"
+                        },
+                        "entityName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "valid",
+                        "nameCollision",
+                        "missingRoles",
+                        "missingHandlers",
+                        "formatVersionSupported",
+                        "entityName",
+                        "errors"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "integer"
+                        },
+                        "workflowState": {
+                          "type": "string",
+                          "enum": [
+                            "Draft",
+                            "Active",
+                            "Inactive",
+                            "Retired"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer"
+                        },
+                        "report": {
+                          "type": "object",
+                          "properties": {
+                            "valid": {
+                              "type": "boolean"
+                            },
+                            "nameCollision": {
+                              "type": "boolean"
+                            },
+                            "missingRoles": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "missingHandlers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "formatVersionSupported": {
+                              "type": "boolean"
+                            },
+                            "entityName": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "errors": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "path": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "path",
+                                  "message"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "valid",
+                            "nameCollision",
+                            "missingRoles",
+                            "missingHandlers",
+                            "formatVersionSupported",
+                            "entityName",
+                            "errors"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "msg",
+                        "id",
+                        "workflowState",
+                        "version",
+                        "report"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}": {
+      "get": {
+        "operationId": "getWorkflowDocument",
+        "summary": "The workflow document",
+        "description": "Statuses, transitions (with roles), worklists (with statuses, roles, fields, filters) by name, plus `version` and `inUseCounts` — records held per status and worklist, so the studio can disable a delete upfront.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowId": {
+                      "type": "integer"
+                    },
+                    "workflowName": {
+                      "type": "string"
+                    },
+                    "entityName": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "workflowState": {
+                      "type": "string",
+                      "enum": [
+                        "Draft",
+                        "Active",
+                        "Inactive",
+                        "Retired"
+                      ]
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "dateCreated": {
+                      "description": "Timestamp (ISO 8601 on the wire)"
+                    },
+                    "createdBy": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "dateModified": {
+                      "description": "Timestamp (ISO 8601 on the wire)"
+                    },
+                    "modifiedBy": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "statuses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "stage": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sequenceOrder": {
+                            "type": "integer"
+                          },
+                          "isInitial": {
+                            "type": "boolean"
+                          },
+                          "isFinal": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "stage",
+                          "sequenceOrder",
+                          "isInitial",
+                          "isFinal"
+                        ]
+                      }
+                    },
+                    "transitions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "fromStatus": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "toStatus": {
+                            "type": "string"
+                          },
+                          "requiresApproval": {
+                            "type": "boolean"
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "fromStatus",
+                          "toStatus",
+                          "requiresApproval",
+                          "roles"
+                        ]
+                      }
+                    },
+                    "worklists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "worklistType": {
+                            "type": "string",
+                            "enum": [
+                              "SYSTEM",
+                              "CUSTOM"
+                            ]
+                          },
+                          "handlerName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isActive": {
+                            "type": "boolean"
+                          },
+                          "statusAttributeName": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "The one status attribute the worklist works with: it covers the studies assigned with it. null = every study"
+                          },
+                          "statuses": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "roles": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "fieldSource": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ENTITY_COLUMN",
+                                    "ENTITY_ATTRIBUTE"
+                                  ]
+                                },
+                                "fieldName": {
+                                  "type": "string"
+                                },
+                                "displayName": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "displayOrder": {
+                                  "type": "integer"
+                                },
+                                "isVisible": {
+                                  "type": "boolean"
+                                },
+                                "isFilter": {
+                                  "type": "boolean"
+                                },
+                                "isSortable": {
+                                  "type": "boolean"
+                                },
+                                "filterType": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "fieldSource",
+                                "fieldName",
+                                "displayName",
+                                "displayOrder",
+                                "isVisible",
+                                "isFilter",
+                                "isSortable",
+                                "filterType"
+                              ]
+                            }
+                          },
+                          "filters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "role": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "fieldSource": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ENTITY_COLUMN",
+                                    "ENTITY_ATTRIBUTE"
+                                  ]
+                                },
+                                "fieldName": {
+                                  "type": "string"
+                                },
+                                "operator": {
+                                  "type": "string"
+                                },
+                                "valueSource": {
+                                  "type": "string",
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "role",
+                                "fieldSource",
+                                "fieldName",
+                                "operator",
+                                "valueSource"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "worklistType",
+                          "handlerName",
+                          "isActive",
+                          "statusAttributeName",
+                          "statuses",
+                          "roles",
+                          "fields",
+                          "filters"
+                        ]
+                      }
+                    },
+                    "inUseCounts": {
+                      "type": "object",
+                      "properties": {
+                        "statuses": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "autoEntered": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "transitions": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "worklists": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer"
+                          }
+                        },
+                        "byAssignment": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "assignmentId": {
+                                "type": "integer"
+                              },
+                              "studyId": {
+                                "type": "integer"
+                              },
+                              "statusId": {
+                                "type": "integer"
+                              },
+                              "count": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "assignmentId",
+                              "studyId",
+                              "statusId",
+                              "count"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "statuses",
+                        "autoEntered",
+                        "transitions",
+                        "worklists",
+                        "byAssignment"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "workflowId",
+                    "workflowName",
+                    "entityName",
+                    "description",
+                    "workflowState",
+                    "version",
+                    "statuses",
+                    "transitions",
+                    "worklists",
+                    "inUseCounts"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveWorkflowDocument",
+        "summary": "Replace the workflow document",
+        "description": "Replace-set save in one transaction. Everything is referenced by name; `newName` renames in place and other references use the new name. Rows missing from the body are deleted. **409** `VERSION_CONFLICT` on a stale `version`; **409** `STATUS_IN_USE` / `WORKLIST_IN_USE` when a removal would strand records; **409** `INVALID_STATE` when `entityName` changes after a study is assigned; **409** `ATTRIBUTES_MISSING` when a worklist reads an attribute (as a field or in a row filter) that a study it covers does not define, with `missingAttributes` naming the studies for each; **409** `STATUS_ATTRIBUTE_MISMATCH` when a worklist reads a status attribute other than its own `statusAttributeName` (or, naming none, one not every assigned study uses), with `mismatches` naming them; **409** `STATUS_ATTRIBUTE_NOT_ASSIGNED` when a new worklist, or one whose `statusAttributeName` changes, names a status attribute no assigned study uses (studies are assigned first), with `worklists` and `assignedStatusAttributes`; **409** `WORKLIST_TYPE_IMMUTABLE` when a stored worklist changes `worklistType`, with `worklists` naming each and its stored type — a worklist keeps the type it was created with; **409** `WORKFLOW_RETIRED`; a worklist sent without `statusAttributeName` keeps its stored one; **400** `INVALID_DOCUMENT` lists every validation error.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer"
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  },
+                  "workflowName": {
+                    "type": "string"
+                  },
+                  "entityName": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "statuses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "newName": {
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "sequenceOrder": {
+                          "type": "integer"
+                        },
+                        "isInitial": {
+                          "type": "boolean"
+                        },
+                        "isFinal": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "transitions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "newName": {
+                          "type": "string"
+                        },
+                        "fromStatus": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "toStatus": {
+                          "type": "string"
+                        },
+                        "requiresApproval": {
+                          "type": "boolean"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "worklists": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "newName": {
+                          "type": "string"
+                        },
+                        "worklistType": {
+                          "type": "string"
+                        },
+                        "handlerName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "isActive": {
+                          "type": "boolean"
+                        },
+                        "statuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "statusAttributeName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "fieldSource": {
+                                "type": "string"
+                              },
+                              "fieldName": {
+                                "type": "string"
+                              },
+                              "displayName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "displayOrder": {
+                                "type": "integer"
+                              },
+                              "isVisible": {
+                                "type": "boolean"
+                              },
+                              "isFilter": {
+                                "type": "boolean"
+                              },
+                              "isSortable": {
+                                "type": "boolean"
+                              },
+                              "filterType": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        },
+                        "filters": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "role": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "fieldSource": {
+                                "type": "string"
+                              },
+                              "fieldName": {
+                                "type": "string"
+                              },
+                              "operator": {
+                                "type": "string"
+                              },
+                              "valueSource": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "version",
+                    "changed"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWorkflow",
+        "summary": "Soft-delete a workflow",
+        "description": "**409** `WORKFLOW_IN_USE` while any record holds one of its statuses.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "msg"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/deploy": {
+      "post": {
+        "operationId": "deployWorkflow",
+        "summary": "Draft -> Active",
+        "description": "Validates the whole graph and requires an assignment, and a status and a role on every worklist (**400** `INVALID_DOCUMENT`). Writes no records: they enter through an entry transition. **409** `INVALID_STATE` unless Draft. The path keeps its original name; the state it writes was renamed from Deployed to Active.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "workflowState": {
+                      "type": "string",
+                      "enum": [
+                        "Draft",
+                        "Active",
+                        "Inactive",
+                        "Retired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "workflowState"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/deactivate": {
+      "post": {
+        "operationId": "deactivateWorkflow",
+        "summary": "Active -> Inactive (pause)",
+        "description": "Pauses the workflow. Every queue of it stops being runnable at once: the worklists drop out of `GET /worklists`, opening one returns **409** `WORKFLOW_INACTIVE`, auto-entry stops and no transition can be executed — on records in flight or not. No record is written, so resuming restores the same queues with the same contents. The definition stays editable while paused. **409** `INVALID_STATE` unless Active.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "workflowState": {
+                      "type": "string",
+                      "enum": [
+                        "Draft",
+                        "Active",
+                        "Inactive",
+                        "Retired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "workflowState"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/activate": {
+      "post": {
+        "operationId": "activateWorkflow",
+        "summary": "Inactive -> Active (resume)",
+        "description": "Resumes a paused workflow and reopens its queues. Re-validated exactly like a deploy, because the document stayed editable while it was paused (**400** `INVALID_DOCUMENT`). **409** `INVALID_STATE` unless Inactive.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "workflowState": {
+                      "type": "string",
+                      "enum": [
+                        "Draft",
+                        "Active",
+                        "Inactive",
+                        "Retired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "workflowState"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/retire": {
+      "post": {
+        "operationId": "retireWorkflow",
+        "summary": "Active | Inactive -> Retired",
+        "description": "No new assignments or entries; records in flight keep moving. A paused workflow can be retired without being resumed first. **409** `INVALID_STATE` unless Active or Inactive.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "workflowState": {
+                      "type": "string",
+                      "enum": [
+                        "Draft",
+                        "Active",
+                        "Inactive",
+                        "Retired"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "workflowState"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/assignments": {
+      "get": {
+        "operationId": "listAssignments",
+        "summary": "Study bindings",
+        "description": "`recordCount` is how many records hold a stored status of this workflow; above 0 it locks the assignment. `autoEnteredCount` is how many more are in its queues at the initial status without a row yet (0 unless the workflow is Active with an initial status) — shown, never a guard, since they hold no value to release.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "assignmentId": {
+                            "type": "integer"
+                          },
+                          "studyId": {
+                            "type": "integer"
+                          },
+                          "studyIdentifier": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "studyName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "statusAttributeName": {
+                            "type": "string"
+                          },
+                          "recordCount": {
+                            "type": "integer"
+                          },
+                          "autoEnteredCount": {
+                            "type": "integer"
+                          },
+                          "dateCreated": {
+                            "description": "Timestamp (ISO 8601 on the wire)"
+                          },
+                          "createdBy": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "assignmentId",
+                          "studyId",
+                          "studyIdentifier",
+                          "studyName",
+                          "statusAttributeName",
+                          "recordCount",
+                          "autoEnteredCount",
+                          "createdBy"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addAssignment",
+        "summary": "Bind a study",
+        "description": "The entity is the workflow's. `statusAttributeName` must exist in `study_attribute (studyId, workflow.entity_name)` (**400**). **409** `ASSIGNMENT_CONFLICT` when the study is already assigned or another workflow tracks status in that attribute on the same records — on the same entity, or one stored in the same tables (`storage` and `pipeline` are both storage_object rows); **409** `WORKFLOW_RETIRED`. **409** `ATTRIBUTE_HOLDS_DATA` when records already hold values in the attribute that no workflow wrote — ungoverned, or legacy values under an attribute a workflow already claims (taking it would lock them in every study); `valueCount` and `examples` say what is there, `trackedBy` which workflows claim it. **409** `ATTRIBUTES_MISSING` when the study does not define, on the workflow's entity, every attribute the worklists covering it read as a field or in a row filter; `missingAttributes` lists each with the worklists that read it. **409** `STATUS_ATTRIBUTE_MISMATCH` when a worklist naming no status attribute reads one the study does not use. The study joins every worklist whose `statusAttributeName` is the study's, and every one naming none. `unresolvedFields` is therefore always empty on success; `worklists` names every worklist that now covers the study (empty: its records are in no queue yet).",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studyId": {
+                    "type": "integer"
+                  },
+                  "statusAttributeName": {
+                    "type": "string"
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "studyId",
+                  "statusAttributeName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unresolvedFields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "worklistName": {
+                            "type": "string"
+                          },
+                          "fieldName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "worklistName",
+                          "fieldName"
+                        ]
+                      }
+                    },
+                    "worklists": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "id",
+                    "unresolvedFields",
+                    "worklists"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/assignments/{assignmentId}": {
+      "patch": {
+        "operationId": "changeAssignmentAttribute",
+        "summary": "Rebind a study to another status attribute",
+        "description": "Allowed only while no record holds a status under the assignment: **409** `ASSIGNMENT_IN_USE` (with `count`) once one does — remove it with `releaseRecords` and assign again instead. Updated in place, so the assignment keeps its id. The new attribute passes every check `addAssignment` makes: **400** when the study does not define it or it is the current one; **409** `ASSIGNMENT_CONFLICT`, `ATTRIBUTE_HOLDS_DATA`, `ATTRIBUTES_MISSING`, `STATUS_ATTRIBUTE_MISMATCH`, `WORKFLOW_RETIRED`. `worklists` names every worklist that now covers the study.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "path",
+            "name": "assignmentId",
+            "required": true,
+            "description": "Assignment id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "statusAttributeName": {
+                    "type": "string"
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "statusAttributeName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "assignmentId": {
+                      "type": "integer"
+                    },
+                    "statusAttributeName": {
+                      "type": "string"
+                    },
+                    "previousStatusAttributeName": {
+                      "type": "string"
+                    },
+                    "worklists": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "assignmentId",
+                    "statusAttributeName",
+                    "previousStatusAttributeName",
+                    "worklists"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeAssignment",
+        "summary": "Unbind a study",
+        "description": "**409** `ASSIGNMENT_IN_USE` while any record holds a status under it, unless `releaseRecords` is true: that takes those records back out of the workflow (their status rows are soft-deleted, the audit table keeps the old values, and they become entry candidates again) and answers with how many were released. `statusAttributeName` is immutable once records carry values: rebind with `changeAssignmentAttribute` before then, or by releasing, deleting and recreating after.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "path",
+            "name": "assignmentId",
+            "required": true,
+            "description": "Assignment id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeReasonDetail": {
+                    "type": "string",
+                    "description": "Required; carried into every aud_* row"
+                  },
+                  "releaseRecords": {
+                    "type": "boolean",
+                    "description": "Take the study's records out of the workflow so the assignment can be unbound"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "released": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "released"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/available-fields": {
+      "get": {
+        "operationId": "listAvailableFields",
+        "summary": "Field picker universe",
+        "description": "Whitelisted ENTITY_COLUMN names of the workflow's entity, plus every distinct ENTITY_ATTRIBUTE name any study declares on the entity in study_attribute, each with how many of the assigned studies (or just `studyId`, or the assigned ones among `studyIds`) define it and which (`studyIds`). With no assignment yet, both counts are 0.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "studyId",
+            "required": false,
+            "description": "Count availability for this study only",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "studyIds",
+            "required": false,
+            "description": "Comma-separated study ids: count availability over the assigned studies among them (a worklist limited to selected studies)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entityName": {
+                      "type": "string"
+                    },
+                    "totalStudies": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "fieldSource": {
+                            "type": "string",
+                            "enum": [
+                              "ENTITY_COLUMN",
+                              "ENTITY_ATTRIBUTE"
+                            ]
+                          },
+                          "fieldName": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "dataType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "availableInStudies": {
+                            "type": "integer"
+                          },
+                          "totalStudies": {
+                            "type": "integer"
+                          },
+                          "studyIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer"
+                            }
+                          },
+                          "isStatusAttribute": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "fieldSource",
+                          "fieldName",
+                          "displayName",
+                          "dataType",
+                          "availableInStudies",
+                          "totalStudies",
+                          "studyIds",
+                          "isStatusAttribute"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "entityName",
+                    "totalStudies",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/candidate-studies": {
+      "get": {
+        "operationId": "listCandidateStudies",
+        "summary": "Studies this workflow can be assigned to",
+        "description": "Studies the workflow entity reaches: records of it resolve to the study through the entity join graph, or the study declares attributes on the entity. `attributeCount` is how many attributes the study declares on the entity — how configured it is for the workflow, which is what the picker shows; `recordCount` is how many records of the entity the study holds. `assignedStatusAttributeName` is set when this workflow already runs there. `includeAll=true` lists every study instead, for a study configured ahead of its records; `reachesEntity` then tells the two apart (always true without it).",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "searchTerm",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeAll",
+            "required": false,
+            "description": "List every study, not only the ones the entity reaches",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entityName": {
+                      "type": "string"
+                    },
+                    "includeAll": {
+                      "type": "boolean"
+                    },
+                    "totalCount": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "studyId": {
+                            "type": "integer"
+                          },
+                          "studyIdentifier": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "studyName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "recordCount": {
+                            "type": "integer"
+                          },
+                          "attributeCount": {
+                            "type": "integer"
+                          },
+                          "reachesEntity": {
+                            "type": "boolean"
+                          },
+                          "assignedStatusAttributeName": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "studyId",
+                          "studyIdentifier",
+                          "studyName",
+                          "recordCount",
+                          "attributeCount",
+                          "reachesEntity",
+                          "assignedStatusAttributeName"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "entityName",
+                    "includeAll",
+                    "totalCount",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/sample-records": {
+      "get": {
+        "operationId": "listSampleRecords",
+        "summary": "Queue preview rows",
+        "description": "The first five records of the workflow's entity in `studyId` (lowest id first), with the values of the named fields. The fields come from the request so a draft can be previewed before it is saved; an unknown `columns` name is **400**. Study scope only — statuses and row filters are not applied. `statusName` is set where the record holds a status of this workflow under the study's assignment.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "studyId",
+            "required": true,
+            "description": "Study to draw the records from",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "columns",
+            "required": false,
+            "description": "Comma-separated ENTITY_COLUMN names",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "attributes",
+            "required": false,
+            "description": "Comma-separated ENTITY_ATTRIBUTE names",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "studyId": {
+                      "type": "integer"
+                    },
+                    "statusAttributeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "recordId": {
+                            "type": "integer"
+                          },
+                          "statusName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "columns": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "description": "Cell value: string, number, boolean or null"
+                            }
+                          },
+                          "attributes": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "description": "Cell value: string, number, boolean or null"
+                            }
+                          }
+                        },
+                        "required": [
+                          "recordId",
+                          "statusName",
+                          "columns",
+                          "attributes"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "studyId",
+                    "statusAttributeName",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/status-attributes": {
+      "get": {
+        "operationId": "listStatusAttributes",
+        "summary": "Status-attribute candidates",
+        "description": "Attributes the study declares on the workflow's entity, each with the workflow (on the same entity) that already tracks status in it, and its `usage` across every study: `STATUS` (a workflow already tracks status in it and every value is one of its status ids), `UNUSED` (no record holds a value) or `DATA` (records hold values no workflow wrote — ungoverned, or legacy values under a claimed attribute; refused as a status attribute).",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "studyId",
+            "required": false,
+            "description": "Study to list candidates for. One of `studyId` or `studyIds` is required.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "studyIds",
+            "required": false,
+            "style": "form",
+            "explode": false,
+            "description": "Study ids (max 500), comma separated. Answers every study in one request — what the assignment dialog needs when planning across a selection. Switches `data` from a list to an object keyed by study id; a study that declares nothing still gets a key, with an empty list.",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 500,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "attributeName": {
+                                "type": "string"
+                              },
+                              "displayName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "claimedBy": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "claimedByName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "usage": {
+                                "type": "string",
+                                "enum": [
+                                  "STATUS",
+                                  "UNUSED",
+                                  "DATA"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "attributeName",
+                              "displayName",
+                              "claimedBy",
+                              "claimedByName",
+                              "usage"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "data"
+                      ],
+                      "description": "Single-study form (`studyId`)."
+                    },
+                    {
+                      "type": "object",
+                      "description": "Batch form (`studyIds`): `data` is keyed by study id.",
+                      "required": [
+                        "data"
+                      ],
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "description": "Study id -> its candidate status attributes.",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "attributeName": {
+                                  "type": "string"
+                                },
+                                "displayName": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "claimedBy": {
+                                  "type": "integer",
+                                  "nullable": true
+                                },
+                                "claimedByName": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "usage": {
+                                  "type": "string",
+                                  "enum": [
+                                    "STATUS",
+                                    "UNUSED",
+                                    "DATA"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "attributeName",
+                                "displayName",
+                                "claimedBy",
+                                "claimedByName",
+                                "usage"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createStatusAttribute",
+        "summary": "Define an attribute on (study, workflow entity)",
+        "description": "Writes `attribute_master` (when the name is new) and `study_attribute`, so the attribute can be assigned. Re-declaring relabels it (`created: false`). **409** `ATTRIBUTE_TYPE_MISMATCH` when the name is catalogued under another type; **409** `ATTRIBUTE_HOLDS_DATA` when records already hold values in it that no workflow wrote (`trackedBy` lists the workflows when it is claimed over such values).",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studyId": {
+                    "type": "integer"
+                  },
+                  "attributeName": {
+                    "type": "string"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  },
+                  "dataType": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "int",
+                      "date",
+                      "timestamp"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "displayOrder": {
+                    "type": "integer"
+                  },
+                  "changeReasonDetail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "studyId",
+                  "attributeName",
+                  "displayName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "msg": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "integer"
+                    },
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "studyId": {
+                      "type": "integer"
+                    },
+                    "entityName": {
+                      "type": "string"
+                    },
+                    "attributeName": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "dataType": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "msg",
+                    "id",
+                    "created",
+                    "studyId",
+                    "entityName",
+                    "attributeName",
+                    "displayName",
+                    "dataType"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: description.data.code names the blocker",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workflows/{workflowId}/export": {
+      "get": {
+        "operationId": "exportWorkflow",
+        "summary": "Portable document",
+        "description": "Name-keyed, without surrogate ids, version or assignments, so it imports into another environment.",
+        "tags": [
+          "Workflow"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflowId",
+            "required": true,
+            "description": "Workflow id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "formatVersion": {
+                      "type": "integer"
+                    },
+                    "sourceEnvironment": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "exportedAt": {
+                      "type": "string"
+                    },
+                    "exportedBy": {
+                      "type": "string"
+                    },
+                    "document": {
+                      "type": "object",
+                      "properties": {
+                        "workflowName": {
+                          "type": "string"
+                        },
+                        "entityName": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "statuses": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "stage": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "sequenceOrder": {
+                                "type": "integer"
+                              },
+                              "isInitial": {
+                                "type": "boolean"
+                              },
+                              "isFinal": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "stage",
+                              "sequenceOrder",
+                              "isInitial",
+                              "isFinal"
+                            ]
+                          }
+                        },
+                        "transitions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "fromStatus": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "toStatus": {
+                                "type": "string"
+                              },
+                              "requiresApproval": {
+                                "type": "boolean"
+                              },
+                              "roles": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "fromStatus",
+                              "toStatus",
+                              "requiresApproval",
+                              "roles"
+                            ]
+                          }
+                        },
+                        "worklists": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "worklistType": {
+                                "type": "string",
+                                "enum": [
+                                  "SYSTEM",
+                                  "CUSTOM"
+                                ]
+                              },
+                              "handlerName": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "isActive": {
+                                "type": "boolean"
+                              },
+                              "statusAttributeName": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "The one status attribute the worklist works with: it covers the studies assigned with it. null = every study"
+                              },
+                              "statuses": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "roles": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "fields": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "fieldSource": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ENTITY_COLUMN",
+                                        "ENTITY_ATTRIBUTE"
+                                      ]
+                                    },
+                                    "fieldName": {
+                                      "type": "string"
+                                    },
+                                    "displayName": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "displayOrder": {
+                                      "type": "integer"
+                                    },
+                                    "isVisible": {
+                                      "type": "boolean"
+                                    },
+                                    "isFilter": {
+                                      "type": "boolean"
+                                    },
+                                    "isSortable": {
+                                      "type": "boolean"
+                                    },
+                                    "filterType": {
+                                      "type": "string",
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "fieldSource",
+                                    "fieldName",
+                                    "displayName",
+                                    "displayOrder",
+                                    "isVisible",
+                                    "isFilter",
+                                    "isSortable",
+                                    "filterType"
+                                  ]
+                                }
+                              },
+                              "filters": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "role": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "fieldSource": {
+                                      "type": "string",
+                                      "enum": [
+                                        "ENTITY_COLUMN",
+                                        "ENTITY_ATTRIBUTE"
+                                      ]
+                                    },
+                                    "fieldName": {
+                                      "type": "string"
+                                    },
+                                    "operator": {
+                                      "type": "string"
+                                    },
+                                    "valueSource": {
+                                      "type": "string",
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "role",
+                                    "fieldSource",
+                                    "fieldName",
+                                    "operator",
+                                    "valueSource"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "worklistType",
+                              "handlerName",
+                              "isActive",
+                              "statusAttributeName",
+                              "statuses",
+                              "roles",
+                              "fields",
+                              "filters"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "workflowName",
+                        "entityName",
+                        "description",
+                        "statuses",
+                        "transitions",
+                        "worklists"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "formatVersion",
+                    "sourceEnvironment",
+                    "exportedAt",
+                    "exportedBy",
+                    "document"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: invalid values; INVALID_DOCUMENT lists every problem in description.data.errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission Denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INDX011"
+                    },
+                    "description": {
+                      "description": "Message string, or { msg, data } for structured errors (data.code names the blocker)"
+                    },
+                    "locked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
