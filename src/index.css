@@ -1,0 +1,396 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Outfit', system-ui, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Radius — §06 (md is the base) */
+    --radius: 0.5rem; /* 8px */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 24px;
+
+    /* Motion — §16 */
+    --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 320ms;
+
+    /* Surfaces — §01 surface tokens */
+    --background: #ffffff;
+    --foreground: #0e1730;
+
+    --card: #ffffff;
+    --card-foreground: #0e1730;
+
+    --popover: #ffffff;
+    --popover-foreground: #0e1730;
+
+    /* Brand — Clinical Navy (primary 900 in light) */
+    --primary: #1a365d;
+    --primary-foreground: #ffffff;
+
+    /* Neutrals */
+    --secondary: #f4f6fa;
+    --secondary-foreground: #1f2f4d;
+
+    --muted: #f4f6fa;
+    --muted-foreground: #5b667e;
+
+    /* Subtle UI hover/active surface (navy-tinted, NOT the gold accent) */
+    --accent: #e3eaf4;
+    --accent-foreground: #1a365d;
+
+    /* Signal Gold — the brand accent, used deliberately */
+    --gold: #daa520;
+    --gold-foreground: #1a365d;
+
+    /* Semantic */
+    --destructive: #be1e2d;
+    --destructive-foreground: #ffffff;
+    --success: #3eaf8a;
+    --success-foreground: #ffffff;
+    --warning: #e09a3d;
+    --warning-foreground: #0e1730;
+    --info: #3456c9;
+    --info-foreground: #ffffff;
+
+    /* Lines & fields */
+    --border: #e4e8f0;
+    --input: #e4e8f0;
+    --ring: #5c7ac6;
+
+    /* Data viz — navy, info, success, gold, error */
+    --chart-1: #1a365d;
+    --chart-2: #3456c9;
+    --chart-3: #5ac8a3;
+    --chart-4: #daa520;
+    --chart-5: #be1e2d;
+
+    /* Sidebar */
+    --sidebar: #fafbfd;
+    --sidebar-foreground: #5b667e;
+    --sidebar-primary: #1a365d;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e3eaf4;
+    --sidebar-accent-foreground: #1a365d;
+    --sidebar-border: #e4e8f0;
+    --sidebar-ring: #5c7ac6;
+
+    /* Clinical Navy scale */
+    --navy-50: #f3f6fb;
+    --navy-100: #e3eaf4;
+    --navy-200: #c2d0e6;
+    --navy-300: #97aed3;
+    --navy-400: #6e8cbf;
+    --navy-500: #5c7ac6;
+    --navy-600: #445278;
+    --navy-700: #2f3f63;
+    --navy-800: #1f2f4d;
+    --navy-900: #1a365d;
+
+    /* Signal Gold scale */
+    --gold-50: #fbf6e6;
+    --gold-100: #f6ecc6;
+    --gold-200: #efdd97;
+    --gold-300: #e9c55d;
+    --gold-400: #d9b03f;
+    --gold-500: #daa520;
+    --gold-600: #b6881a;
+    --gold-700: #8c6713;
+    --gold-800: #6a4f0e;
+    --gold-900: #4a370a;
+
+    /* Semantic scales */
+    --success-50: #e9f8f1;
+    --success-100: #c8eede;
+    --success-500: #3eaf8a;
+    --success-700: #22725a;
+    --warning-50: #fdf5e7;
+    --warning-100: #fae6bf;
+    --warning-500: #e09a3d;
+    --warning-700: #94621f;
+    --error-50: #fbe9eb;
+    --error-100: #f5c3c8;
+    --error-500: #be1e2d;
+    --error-700: #76121c;
+    --info-50: #eaeffb;
+    --info-100: #cbd5f4;
+    --info-500: #3456c9;
+    --info-700: #1f347d;
+
+    /* Elevation */
+    --shadow-1: 0 1px 2px 0 rgb(13 24 50 / 0.06);
+    --shadow-2: 0 2px 4px -1px rgb(13 24 50 / 0.08);
+    --shadow-3: 0 8px 16px -4px rgb(13 24 50 / 0.08);
+    --shadow-4: 0 16px 32px -8px rgb(13 24 50 / 0.12);
+    --shadow-5: 0 32px 64px -16px rgb(13 24 50 / 0.18);
+  }
+
+  .dark {
+    --background: #0d1730;
+    --foreground: #e3eaf4;
+
+    --card: #131f3d;
+    --card-foreground: #e3eaf4;
+
+    --popover: #131f3d;
+    --popover-foreground: #e3eaf4;
+
+    /* Brand — Clinical Navy (primary 500 in dark) */
+    --primary: #5c7ac6;
+    --primary-foreground: #0d1730;
+
+    --secondary: #1f2f4d;
+    --secondary-foreground: #e3eaf4;
+
+    --muted: #1f2f4d;
+    --muted-foreground: #93a1c0;
+
+    --accent: #2f3f63;
+    --accent-foreground: #e3eaf4;
+
+    --gold: #e9c55d;
+    --gold-foreground: #1a365d;
+
+    --destructive: #cf3a47;
+    --destructive-foreground: #ffffff;
+    --success: #5ac8a3;
+    --success-foreground: #0d1730;
+    --warning: #f2b967;
+    --warning-foreground: #0d1730;
+    --info: #7390de;
+    --info-foreground: #0d1730;
+
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.14);
+    --ring: #5c7ac6;
+
+    --chart-1: #5c7ac6;
+    --chart-2: #7390de;
+    --chart-3: #73d2ad;
+    --chart-4: #e9c55d;
+    --chart-5: #dc5965;
+
+    --sidebar: #101a36;
+    --sidebar-foreground: #93a1c0;
+    --sidebar-primary: #5c7ac6;
+    --sidebar-primary-foreground: #0d1730;
+    --sidebar-accent: #2f3f63;
+    --sidebar-accent-foreground: #e3eaf4;
+    --sidebar-border: rgb(255 255 255 / 0.1);
+    --sidebar-ring: #5c7ac6;
+
+    /* Elevation */
+    --shadow-1: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-2: 0 2px 4px -1px rgb(0 0 0 / 0.45);
+    --shadow-3: 0 8px 16px -4px rgb(0 0 0 / 0.5);
+    --shadow-4: 0 16px 32px -8px rgb(0 0 0 / 0.55);
+    --shadow-5: 0 32px 64px -16px rgb(0 0 0 / 0.6);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1, "tnum" 1;
+  }
+}
+
+@layer components {
+  .type-display-xl {
+    font-family: var(--font-sans);
+    font-size: 4.5rem;
+    line-height: 5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .type-display-l {
+    font-family: var(--font-sans);
+    font-size: 3.75rem;
+    line-height: 4.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .type-display-m {
+    font-family: var(--font-sans);
+    font-size: 3rem;
+    line-height: 3.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .type-h1 {
+    font-family: var(--font-sans);
+    font-size: 2.5rem;
+    line-height: 3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .type-h2 {
+    font-family: var(--font-sans);
+    font-size: 2rem;
+    line-height: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .type-h3 {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .type-h4 {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .type-h5 {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.625rem;
+    font-weight: 600;
+  }
+  .type-h6 {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+  }
+  .type-body-lg {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.875rem;
+    font-weight: 400;
+  }
+  .type-body-md {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.625rem;
+    font-weight: 400;
+  }
+  .type-body-sm {
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    font-weight: 400;
+  }
+  .type-caption {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .type-overline {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .type-button {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+  }
+  .type-table {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 400;
+  }
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--primary);
+}
+
+@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  .dark .glass {
+    background: rgba(20, 20, 30, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  
+  .glass-card {
+    background-color: color-mix(in srgb, var(--card) 85%, transparent);
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
+    @apply backdrop-blur-md border shadow-md hover:shadow-lg transition-all duration-300;
+  }
+  
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary via-navy-500 to-gold-500 bg-clip-text text-transparent;
+  }
+
+  .form-fieldset {
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
+    background-color: color-mix(in srgb, var(--card) 50%, transparent);
+    @apply border rounded-xl px-5 pt-3 pb-5 backdrop-blur-sm shadow-sm transition-all duration-300;
+  }
+  .form-fieldset:hover {
+    border-color: color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+
+  .form-fieldset legend {
+    background-color: color-mix(in srgb, var(--background) 95%, transparent);
+    @apply px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-primary rounded-lg border border-border shadow-sm;
+  }
+
+  .table-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+  }
+  .table-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .table-scroll::-webkit-scrollbar-track:vertical {
+    margin-top: 2.5rem;
+  }
+  .table-scroll::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent);
+    border-radius: 9999px;
+  }
+  .table-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+  }
+}
